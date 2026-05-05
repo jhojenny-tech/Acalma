@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acalma+ | Equilíbrio e Paz</title>
+    <style>
+        :root {
+            --primary: #468e8e; 
+            --bg: #f8fbfb;
+            --white: #ffffff;
+            --text: #1a3333;
+            --accent: #ff9f8a;
+            --shadow: 0 10px 30px rgba(70, 142, 142, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: var(--bg);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex; justify-content: center;
+            color: var(--text);
+        }
+
+        .app-container {
+            width: 100%; max-width: 480px; min-height: 100vh;
+            display: flex; flex-direction: column;
+            background: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .banner {
+            width: 100%; height: 180px;
+            background: linear-gradient(135deg, #468e8e 0%, #6ab0b0 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; overflow: hidden;
+        }
+
+        .banner h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -2px; }
+        .banner .plus { font-size: 5rem; vertical-align: middle; color: var(--accent); }
+
+        .content { padding: 30px 20px; flex: 1; display: flex; flex-direction: column; }
+
+        .avatar-box { text-align: center; margin-top: -60px; z-index: 10; }
+        .isa-avatar {
+            width: 100px; height: 100px; border-radius: 30px;
+            background: white; border: 5px solid var(--white);
+            box-shadow: var(--shadow); transition: 0.4s;
+        }
+        .speaking { transform: scale(1.05); border-color: var(--accent); box-shadow: 0 0 20px rgba(255, 159, 138, 0.4); }
+
+        .message-card {
+            background: var(--bg); border-radius: 24px; padding: 25px;
+            margin: 25px 0; min-height: 200px; display: flex;
+            align-items: center; justify-content: center; text-align: center;
+            font-size: 1.1rem; line-height: 1.6;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+            border: 1px solid #edf4f4;
+            color: #3e5a5a;
+        }
+
+        .btn-mic {
+            background: var(--primary); color: white; border: none;
+            padding: 16px; border-radius: 20px; font-weight: 700;
+            cursor: pointer; transition: 0.3s; margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        .listening { background: var(--accent); transform: scale(0.98); }
+
+        .grid-menu {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: auto;
+        }
+
+        .card-btn {
+            background: white; border: 1.5px solid #eee; border-radius: 22px;
+            padding: 20px; cursor: pointer; transition: 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            font-weight: 700; color: var(--primary);
+        }
+        .card-btn:active { transform: scale(0.95); background: var(--bg); }
+        .card-btn span { font-size: 1.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="banner">
+            <h1>Acalma<span class="plus">+</span></h1>
+        </div>
+
+        <div class="content">
+            <div class="avatar-box">
+                <img id="isa-img" src="https://ibb.co" class="isa-avatar">
+            </div>
+
+            <div id="bubble" class="message-card">
+                "O momento presente é a chave para a calma. Como posso te apoiar agora?"
+            </div>
+
+            <button id="mic-btn" class="btn-mic" onclick="toggleOuvir()">🎤 Falar com Acalma+</button>
+
+            <div class="grid-menu">
+                <button class="card-btn" onclick="gerarMensagem('conselho')">
+                    <span>💡</span> Conselho
+                </button>
+                <button class="card-btn" onclick="gerarMensagem('autoestima')">
+                    <span>✨</span> Autoestima
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+        const conselhos = [
+            "Deus não fez tudo num só dia; o que me faz pensar que eu possa?",
+            "Ninguém pode prever o futuro com exatidão. Uma coisa é se preparar, outra é sofrer por antecipação.",
+            "Depressão é excesso de passado em nossas mentes. Ansiedade é excesso de futuro. O presente é a chave.",
+            "Aceite o passado, trate o seu presente com carinho e se fortaleça para o futuro.",
+            "Na angústia de não ser culpado mas passar por sê-lo, o indivíduo torna-se culpado.",
+            "Busque sua paz interior. Distancie o que você pode fazer do que é inevitável.",
+            "Ao se preocupar com o que os outros pensam, deixamos de agir naturalmente. Seja você mesmo.",
+            "Vivemos devorados pela necessidade de sermos amados, mas temos medo da insegurança de amar.",
+            "Se tudo estiver bagunçado, comece arrumando algo pequeno, como seu quarto. Um passo por vez.",
+            "Não tente ser sempre forte e perfeito. Aceite que nem todos os dias são bons.",
+            "Tente ter amor pelas próprias perguntas. Viva as perguntas agora para, um dia, viver as respostas.",
+            "Valorize momentos de pausa. Sua mente precisa descansar para ter energia.",
+            "Ser ansioso é imaginar uma tempestade antes da primeira gota d’água. Foque no agora.",
+            "Não tente controlar tudo ao mesmo tempo. O amanhã se cuidará sozinho.",
+            "Seja tão gentil com seus erros quanto você é com os erros de um amigo."
+        ];
+
+        const autoestima = [
+            "Aprendi com as primaveras a deixar-me cortar e a voltar sempre inteira. – Cecília Meireles",
+            "A atitude mais assustadora é aceitar-se por completo. – Carl Jung",
+            "Onde não puder amar, não se demore. – Frida Kahlo",
+            "Amar a si mesmo é o início de um romance para toda a vida. – Oscar Wilde",
+            "Recria tua vida, sempre. Remove pedras e planta roseiras. Recomeça. – Cora Coralina",
+            "Fora de suas vulnerabilidades virá sua força. – Sigmund Freud",
+            "Desejar ser outra pessoa é um desperdício de quem você é. – Marilyn Monroe",
+            "Nada lhe pertence mais que seus sonhos. – Friedrich Nietzsche",
+            "Quanto mais me despedaço, mais fico inteira e serena. – Cecília Meireles",
+            "Seja você mesmo, porque ou somos nós mesmos, ou não somos coisa nenhuma. – Monteiro Lobato",
+            "Tente mover o mundo – o primeiro passo será mover a si mesmo. – Platão",
+            "Cada um é tão infeliz quanto acredita ser. – Sêneca",
+            "O que fazemos agora ecoa na eternidade. – Marco Aurélio",
+            "Aquele que superou seus medos será verdadeiramente livre. – Aristóteles",
+            "É melhor ser feliz do que ter razão. – Ferreira Gullar"
+        ];
+
+        function falar(texto) {
+            document.getElementById('bubble').innerText = texto;
+            const msg = new SpeechSynthesisUtterance(texto);
+            msg.lang = 'pt-BR';
+            msg.onstart = () => document.getElementById('isa-img').classList.add('speaking');
+            msg.onend = () => document.getElementById('isa-img').classList.remove('speaking');
+            synth.cancel();
+            synth.speak(msg);
+        }
+
+        function gerarMensagem(tipo) {
+            const lista = tipo === 'conselho' ? conselhos : autoestima;
+            const randomIndex = Math.floor(Math.random() * lista.length);
+            falar(lista[randomIndex]);
+        }
+
+        function toggleOuvir() {
+            if(!recognition) return falar("Voz não suportada neste navegador.");
+            recognition.start();
+            document.getElementById('mic-btn').classList.add('listening');
+            recognition.onresult = (e) => {
+                const text = e.results[0][0].transcript.toLowerCase();
+                document.getElementById('mic-btn').classList.remove('listening');
+                if(text.includes('conselho')) gerarMensagem('conselho');
+                else if(text.includes('autoestima') || text.includes('frase') || text.includes('ajuda')) gerarMensagem('autoestima');
+                else falar("Entendi: '" + text + "'. Peça por um 'conselho' ou uma 'frase de autoestima'.");
+            };
+            recognition.onerror = () => document.getElementById('mic-btn').classList.remove('listening');
+        }
+    </script>
+</body>
+</html>
